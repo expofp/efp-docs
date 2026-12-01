@@ -27,6 +27,13 @@ hero:
   <span class="guide-card-cta">Open docs</span>
 </a>
 
+<a class="guide-card" href="https://tasks-api.expofp.com/docs" target="_blank">
+  <span class="guide-card-label">API</span>
+  <span class="guide-card-title">Time to Travel API</span>
+  <span class="guide-card-desc">Walking time between two POIs or GPS points on an expo plan.</span>
+  <span class="guide-card-cta">Open docs</span>
+</a>
+
 <a class="guide-card" href="https://js-sdk.expofp.com/" target="_blank">
   <span class="guide-card-label">Web</span>
   <span class="guide-card-title">JavaScript SDK</span>

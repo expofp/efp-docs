@@ -85,6 +85,7 @@ function sidebarGuide() {
         { text: "Offline Data API", link: "/guide/offline-api" },
         { text: "Webhooks", link: "/guide/webhooks" },
         { text: "Receiving Webhooks", link: "/guide/receiving-webhooks" },
+        { text: "Time to Travel API", link: "https://tasks-api.expofp.com/docs" },
       ],
     },
     {
