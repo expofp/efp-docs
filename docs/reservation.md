@@ -38,17 +38,37 @@ company.
 ## Before you start
 
 ExpoFP publishes each event at `https://<expoKey>.expofp.com`. The expoKey (the
-short name of the event) is the part before the first dot, and `manifest.json`
-next to the plan is the first argument of `load()`. Ask the organizer of your
-show for the expoKey. The examples here use the public demo event, whose expoKey
-is `demo`.
+short name of the event) is the part before the first dot. Ask the organizer of
+your show for the expoKey. The examples here use the public demo event, whose
+expoKey is `demo`.
 
-Get the SDK from a CDN, or from npm if you use a bundler. Pin a version, because
-a URL with no version always serves the newest release.
+Get the SDK from the event itself. Every event serves it at
+`https://<expoKey>.expofp.com/floorplan.js`, and that module loads the SDK
+version that the plan of the event is set to in the ExpoFP admin. Your page runs
+the same version as the page of the event, and changes with it. The module
+already knows its event, so you call `load(options)` with no manifest.
 
 ```js
-import { load } from "https://unpkg.com/@expofp/floorplan@3"; // 3.x, newest patch
+import { load } from "https://demo.expofp.com/floorplan.js";
 ```
+
+The module also accepts `load(manifest, options)`, the form of the
+[SDK reference](https://js-sdk.expofp.com/), but it ignores the manifest: the
+event is always the one in the URL.
+
+To pin a version on purpose, import an exact version from unpkg and pass the
+`manifest.json` of the event as the first argument of `load()`. A pinned page
+does not follow the plan: it keeps its version when the version of the plan
+changes in the admin.
+
+```js
+import { load } from "https://unpkg.com/@expofp/floorplan@3.65.0";
+
+const fp = await load({ $ref: "https://demo.expofp.com/manifest.json" }, options);
+```
+
+If you use a bundler, install the package from npm and call `load()` in the same
+pinned form. The version is the one in your lockfile.
 
 ```bash
 npm i @expofp/floorplan
@@ -62,7 +82,7 @@ import type { ReservationBooth, ReservationBoothOwner } from "@expofp/floorplan"
 
 ## Quick start
 
-This is a complete page. Copy it, change the manifest URL, and open it.
+This is a complete page. Copy it, put your expoKey in the import URL, and open it.
 
 ```html
 <div id="floorplan"></div>
@@ -80,22 +100,19 @@ This is a complete page. Copy it, change the manifest URL, and open it.
 </style>
 
 <script type="module">
-  import { load } from "https://unpkg.com/@expofp/floorplan@3";
+  import { load } from "https://demo.expofp.com/floorplan.js";
 
-  const fp = await load(
-    { $ref: "https://demo.expofp.com/manifest.json" },
-    {
-      element: document.querySelector("#floorplan"),
-      reservation: true,
-      // Leave the address bar and the tab title of the host page alone.
-      ignoreQuery: true,
-      onReservationSelectionChange: e => {
-        document.querySelector("#picked").innerHTML = e.booths
-          .map(booth => `<li>${booth.name} — ${booth.price}</li>`)
-          .join("");
-      },
+  const fp = await load({
+    element: document.querySelector("#floorplan"),
+    reservation: true,
+    // Leave the address bar and the tab title of the host page alone.
+    ignoreQuery: true,
+    onReservationSelectionChange: e => {
+      document.querySelector("#picked").innerHTML = e.booths
+        .map(booth => `<li>${booth.name} — ${booth.price}</li>`)
+        .join("");
     },
-  );
+  });
 
   // `load()` returns before the plan can be used.
   await fp.ready;
@@ -132,27 +149,46 @@ and off while the plan runs.
 useEffect(() => {
   let plan;
   const options = { element: hostRef.current, reservation: true, ignoreQuery: true };
-  load(manifest, options).then(fp => (plan = fp), console.error);
+  load(options).then(fp => (plan = fp), console.error);
 
   return () => plan?.destroy();
 }, []);
 ```
 
-If your page sends a Content Security Policy, the plan needs these sources. The
-SDK fetches the data of the event and evaluates it as JavaScript, which is why it
-needs `'unsafe-eval'`. Replace `https://unpkg.com` with your own origin when you
-bundle the package from npm. Drop the `cartocdn.com` entries for an event that
-does not render on a map background.
+If your page sends a Content Security Policy, the plan needs these sources.
+`https://demo.expofp.com/floorplan.js` is a module on the host of the event. It
+imports the SDK from the origin that the plan of the event points to:
+`https://unpkg.com` for a released version, which almost every event runs, or
+`https://efp-runtime.expofp.com` for a preview build. The first line of the
+`floorplan.js` of your event names it. The SDK then loads its styles, fonts and
+images from that same origin.
 
 ```
 default-src 'self';
-script-src  'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com;
+script-src  'self' 'unsafe-inline' 'unsafe-eval' blob: https://demo.expofp.com https://unpkg.com;
 style-src   'self' 'unsafe-inline' https://unpkg.com;
 font-src    'self' data: https://unpkg.com;
-img-src     'self' data: blob: https://unpkg.com https://*.expofp.com https://*.cartocdn.com;
-connect-src 'self' https://*.expofp.com https://*.cartocdn.com;
+img-src     'self' data: blob: https://unpkg.com https://*.expofp.com;
+connect-src 'self' https://unpkg.com https://*.expofp.com wss://*.expofp.com https://tiles.openfreemap.org https://*.ingest.us.sentry.io;
 worker-src  blob:;
 ```
+
+Put the host of your event in place of `https://demo.expofp.com`. For an event on
+a preview build, put `https://efp-runtime.expofp.com` in place of every
+`https://unpkg.com`. When you pin a version, drop the host of the event from
+`script-src`. When you bundle the package from npm, put your own origin in place
+of `https://unpkg.com`.
+
+The SDK fetches the data of the event and evaluates it as JavaScript, which is
+why it needs `'unsafe-eval'`. The map draws in workers that load scripts from
+`blob:` URLs, so `blob:` is in `script-src` as well as in `worker-src`.
+`tiles.openfreemap.org` serves the map background: drop it for an event that does
+not render on one. Some versions send their error reports to Sentry
+(`*.ingest.us.sentry.io`). Without that entry the plan still works, and the
+browser logs each blocked report. Outside reservation mode, which includes a
+version that does not have the mode yet, an event that uses Google Analytics
+loads it as well: add `https://www.googletagmanager.com` to `script-src` and
+`https://*.google-analytics.com` to `connect-src`.
 
 A policy without them fails in a way that hides its cause. The plan reports
 `NetworkError` or `Failed to fetch` from the loader, because the browser blocks
