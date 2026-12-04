@@ -167,8 +167,8 @@ worker-src  blob:;
 
 Put the host of your event in place of `https://demo.expofp.com`. For an event on
 a preview build, put `https://efp-runtime.expofp.com` in place of every
-`https://unpkg.com`. When you pin a version, drop the host of the event from
-`script-src`. When you bundle the package from npm, put your own origin in place
+`https://unpkg.com`. When you load a [fixed version](/pinned-version), drop the
+host of the event from `script-src`. When you bundle the package from npm, put your own origin in place
 of `https://unpkg.com`.
 
 The SDK fetches the data of the event and evaluates it as JavaScript, which is
