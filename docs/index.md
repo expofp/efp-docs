@@ -41,13 +41,6 @@ hero:
   <span class="guide-card-cta">Open docs</span>
 </a>
 
-<a class="guide-card" href="https://js-sdk.expofp.com/guide/pinned-version" target="_blank">
-  <span class="guide-card-label">Web</span>
-  <span class="guide-card-title">Fixed SDK version</span>
-  <span class="guide-card-desc">Load the JavaScript SDK at a fixed version instead of the event's floorplan.js — when to do it, and what it costs.</span>
-  <span class="guide-card-cta">Open docs</span>
-</a>
-
 <a class="guide-card" href="https://expofp.github.io/expofp-sdk-ios/documentation/expofp/" target="_blank">
   <span class="guide-card-label">Native</span>
   <span class="guide-card-title">iOS</span>
