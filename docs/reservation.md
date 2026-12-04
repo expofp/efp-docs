@@ -56,19 +56,11 @@ The module also accepts `load(manifest, options)`, the form of the
 [SDK reference](https://js-sdk.expofp.com/), but it ignores the manifest: the
 event is always the one in the URL.
 
-To pin a version on purpose, import an exact version from unpkg and pass the
-`manifest.json` of the event as the first argument of `load()`. A pinned page
-does not follow the plan: it keeps its version when the version of the plan
-changes in the admin.
+To load a fixed version of the SDK instead, and for what that costs, see
+[Load a fixed SDK version](/pinned-version).
 
-```js
-import { load } from "https://unpkg.com/@expofp/floorplan@3.65.0";
-
-const fp = await load({ $ref: "https://demo.expofp.com/manifest.json" }, options);
-```
-
-If you use a bundler, install the package from npm and call `load()` in the same
-pinned form. The version is the one in your lockfile.
+If you use a bundler, install the package from npm. That is a fixed version too,
+and you call `load()` the way that page shows.
 
 ```bash
 npm i @expofp/floorplan
