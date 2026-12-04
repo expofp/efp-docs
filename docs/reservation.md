@@ -57,7 +57,7 @@ The module also accepts `load(manifest, options)`, the form of the
 event is always the one in the URL.
 
 To load a fixed version of the SDK instead, and for what that costs, see
-[Load a fixed SDK version](/pinned-version).
+[Load a fixed SDK version](https://js-sdk.expofp.com/guide/pinned-version).
 
 If you use a bundler, install the package from npm. That is a fixed version too,
 and you call `load()` the way that page shows.
@@ -167,7 +167,7 @@ worker-src  blob:;
 
 Put the host of your event in place of `https://demo.expofp.com`. For an event on
 a preview build, put `https://efp-runtime.expofp.com` in place of every
-`https://unpkg.com`. When you load a [fixed version](/pinned-version), drop the
+`https://unpkg.com`. When you load a [fixed version](https://js-sdk.expofp.com/guide/pinned-version), drop the
 host of the event from `script-src`. When you bundle the package from npm, put your own origin in place
 of `https://unpkg.com`.
 
