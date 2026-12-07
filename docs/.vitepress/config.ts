@@ -92,6 +92,7 @@ function sidebarGuide() {
       text: "Guides",
       collapsed: false,
       items: [
+        { text: "Which map version you load", link: "/guide/map-versions" },
         {
           text: "Online, offline, preload & caching",
           link: "/guide/plan-loading-modes",
